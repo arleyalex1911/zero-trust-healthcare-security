@@ -1,38 +1,34 @@
-# Pilot and evaluation plan
+# When would I expand the pilot?
 
 [Healthcare architecture](README.md) · [Incident response tabletop](incident-response.md)
 
-**Decision for the security sponsor** — Should the team expand the pilot to another clinic? I would ask for evidence that the design restricts unnecessary access, preserves the clinical workflow and gives the SOC enough visibility to investigate failures.
+If 95 of 100 managed Windows endpoints had EDR installed, the pilot would meet the proposal’s 95% threshold. Before recommending expansion, I’d ask where the five missing agents were. Five devices awaiting retirement and five workstations used every day to access patient records would lead to different decisions.
 
-## Four milestones
+That example illustrates the difference between the pilot threshold and the endpoint policy. The policy calls for an agent on every managed Windows endpoint in scope.
 
-| Weeks | Lead and partners | Evidence for the next decision |
+## The proposed 16 weeks
+
+| Weeks | Work | Evidence for the next review |
 | --- | --- | --- |
-| 1–4 · Baseline | Network engineering with clinical application owners | Inventory of endpoints and critical servers, ePHI locations, current traffic flows and required vendor access |
-| 5–8 · Design | Network and endpoint teams with security and privacy leads | Zone diagram, approved application flows, EDR configuration baseline and logging requirements |
-| 9–12 · Limited pilot | Network engineering, desktop support and selected clinical teams | Workflow sign-off, firewall decisions, agent health reports and a list of exceptions with owners |
-| 13–16 · Evaluation | Security operations with IT operations and compliance | Tabletop findings, performance measures, revised procedures and a recommendation to expand or retest |
+| 1–4 | Network engineers and clinical owners map required access. | Inventory of critical systems, ePHI locations, application dependencies and vendor access. |
+| 5–8 | Network and endpoint teams design the zones and monitoring policy. | Approved traffic flows, EDR baseline and expected log sources. |
+| 9–12 | A limited clinical group tests everyday tasks with the new rules. | Workflow results, firewall decisions and agent health reports. |
+| 13–16 | The SOC and service owners run a tabletop and review gaps. | Detection times, unresolved exceptions, assigned owners and a recommendation to expand or retest. |
 
-## Acceptance criteria
+## What I would measure
 
-| Measure | How to calculate or validate | Decision rule |
-| --- | --- | --- |
-| Protected systems | Divide identified ePHI hosts in protected server zones by all identified ePHI hosts | Account for every identified host. Resolve inventory gaps before claiming full coverage. |
-| Internal reachability | Compare the same set of workstation-to-service paths before and after the pilot | Confirm required flows still work. Investigate every remaining unauthorized path. |
-| EDR deployment | Divide managed Windows endpoints with an agent by all in-scope managed Windows endpoints | Assess against the proposal’s 95% threshold. The policy calls for all in-scope endpoints to have an agent. Assign each remaining gap to an owner. |
-| Agent health | Review last check-in, update status and receipt of process, network and authentication events | Track silent or outdated agents separately from installation counts. |
-| Detection and escalation | For each exercise, subtract the test start time from the first relevant alert time. Record analyst acknowledgement and escalation separately. | Review missed detections and incomplete handoffs before calculating the mean for detected events. |
+**Access to protected systems.** Reconcile every identified ePHI host with its assigned zone. Compare the same workstation and service pairs before and after the pilot. Confirm that approved workflows still work and investigate any unexpected connection that succeeds.
 
-## How to interpret the numbers
+**Endpoint visibility.** Divide the number of endpoints with an agent by all managed Windows endpoints in scope. Report outdated agents and missing telemetry separately. An installed agent that stopped reporting could leave an analyst without a usable timeline.
 
-The proposal illustrates a reduction from 200 reachable paths to 40. That removes 160 of 200 paths, or **80%**. It meets an illustrative 80% target exactly. The remaining paths still need individual review because one unauthorized route to a protected server could carry substantial risk.
+**Detection time.** Measure from the start of each exercise event to the first relevant alert. Report missed detections alongside the mean time for detected events. Record analyst acknowledgement and escalation separately.
 
-Similarly, if exactly 100 managed Windows endpoints were in scope, 95 installations would meet the pilot threshold. The identities and clinical roles of the five uncovered devices would matter to the rollout decision.
+## Interpreting a reduction in access
 
-Both calculations are examples. The capstone provides no measured pilot results.
+The proposal uses an illustrative baseline of 200 reachable paths. If 40 remained, the team would have removed 160, meeting an 80% reduction target exactly. I would still review the 40 remaining paths. An approved EHR connection and an unnecessary route to a protected server count equally in that calculation.
 
-## Release decision
+## My recommendation
 
-I would recommend expansion only after clinical owners validate essential workflows, security and compliance leaders approve the procedures, and the teams document unresolved risks. If a required workflow fails, record the dependency, revise the narrowest applicable rule and repeat both the approved and denied cases.
+I would pause expansion if a required workflow failed. The application owner and network engineer would identify the missing dependency, revise the rule and repeat both the allowed and denied tests. Before expanding, I’d ask security and compliance leads to review the remaining exceptions and approve the procedures.
 
-*Adapted from the graduate proposal’s stakeholder, milestone and evaluation sections, with additional review questions for the portfolio.*
+*The timeline and numerical examples come from the capstone proposal. They describe evaluation criteria and hypothetical outcomes.*

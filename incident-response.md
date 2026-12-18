@@ -1,29 +1,30 @@
-# Tabletop exercise · A clinical workstation triggers an EDR alert
+# A clinical workstation triggers an EDR alert
 
-[Healthcare architecture](README.md) · [Pilot and evaluation plan](pilot-evaluation.md)
+[Healthcare architecture](README.md) · [Pilot evaluation](pilot-evaluation.md)
 
-**Scenario** — A high-severity endpoint alert identifies unusual process activity on a clinical workstation. The SOC needs to determine whether the activity reached a protected system and what containment would mean for patient care.
+**Tabletop scenario** — An endpoint alert flags unusual process activity on a workstation that clinicians use to access patient records. The firewall shows a denied connection to a protected server. Is that enough to close the alert?
 
-This is a proposed exercise based on the capstone’s investigation and mitigation plan. No live incident or patient data is represented.
+I would keep the investigation open. The denial accounts for one connection. I still need to understand what ran on the workstation and whether the account accessed records through an approved application.
 
-## Reconstruct the sequence
+## Reconstruct the activity
 
-| Owner | Question | Evidence to request |
+| Question | Who I’d work with | Evidence to compare |
 | --- | --- | --- |
-| Endpoint support | Which process started the activity and under whose account? | EDR process timeline, parent process, signed-in user, file changes and attempted connections |
-| SOC analyst | Did the traffic cross a security boundary? | Match timestamps, source, destination and service against firewall allow or deny events in the SIEM. Record the matching policy. |
-| EHR application owner | Did the account authenticate or access records? | Compare authentication events with application audit entries for the user and workstation. Record gaps in logging. |
-| Clinical lead and IT operations | What would workstation isolation interrupt? | Identify active clinical tasks, an alternate workstation and a point of contact for continuity of care. |
+| What started the process? | Endpoint support | Parent process, signed-in user, file changes and connection attempts in the EDR timeline. |
+| Which connections succeeded? | SOC analyst | Firewall decisions and matching source, destination, time and service in the SIEM. |
+| Did the account view a record? | EHR application owner | Authentication history and application audit entries for the user, session and workstation. |
+| What would isolation interrupt? | Clinical lead and IT operations | Active tasks and availability of another workstation for the care team. |
 
-## Decisions to rehearse
+If the EHR audit trail is incomplete, I would document the missing time period and involve the privacy lead. A gap in logging leaves the question of record access unresolved.
 
-- **The firewall denied the connection.** Preserve the denial and investigate the endpoint alert. Check for other successful sessions before drawing a conclusion about record access.
-- **A connection succeeded.** Compare the flow with the approved application path. Review application audit records before escalating a potential exposure to the privacy lead.
-- **Evidence supports endpoint compromise.** Coordinate isolation with the clinical lead, preserve the endpoint timeline and review affected sessions. Revoke compromised access and correct any overly broad firewall rule.
-- **Files were altered or encrypted.** Have IT operations restore affected systems from a verified backup. Ask the application owner to validate data integrity and the clinical workflow before returning the service to use.
+## Containment and recovery
 
-## Handoff and lessons learned
+If the evidence supports compromise, I would coordinate isolation with the clinical lead and identify an alternate workstation for patient care. Endpoint support would preserve the event timeline while the identity team reviewed sessions and revoked compromised access.
 
-The analyst should record the affected device and identity, confirmed activity, evidence gaps, containment owner and next decision. During the debrief, compare detection and escalation times, identify missing logs and assign owners for rule changes, EDR tuning and staff training.
+If files were altered or encrypted, IT operations would restore affected systems from a verified backup. Before returning them to service, I’d ask the application owner to validate data integrity and complete the clinical task that was interrupted.
 
-**Exercise outcome to look for** — The team can explain separately whether the endpoint was compromised, whether traffic reached the protected zone and whether any record access was observed.
+## What I would hand off
+
+The next analyst should be able to tell which activity was confirmed, what remains unknown about record access and who owns the next decision. In the debrief, I would flag missing logs, delayed escalation and any clinical dependency that slowed containment.
+
+*This exercise expands on the investigation and mitigation section of my capstone. It uses no live incident data or patient records.*
