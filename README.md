@@ -1,78 +1,40 @@
-# Zero Trust Network Segmentation with EDR
+# Zero Trust for healthcare · Network segmentation and endpoint response
 
-**Academic cybersecurity capstone | Western Governors University | Arley Alexandre**
+**Arley Alexandre** · Western Governors University · Graduate cybersecurity capstone
 
-> **Project scope:** A conceptual security architecture and evaluation for a modeled mid-sized healthcare provider. This is not a production implementation, security audit, or independently verified test result.
+How do you limit what a compromised workstation can reach while keeping patient records available to clinicians? I designed a segmentation policy, an endpoint monitoring standard and a response plan for a modeled healthcare provider with **approximately 100 Windows endpoints and 10 critical servers**.
 
-## Executive summary
+[Four-page case study (PDF)](Zero_Trust_Healthcare_Capstone_Case_Study.pdf) · [Pilot and evaluation plan](pilot-evaluation.md) · [Incident response tabletop](incident-response.md)
 
-This capstone develops a Zero Trust-inspired internal network segmentation and endpoint detection and response (EDR) strategy to reduce lateral-movement risk and protect electronic protected health information (ePHI). The modeled environment includes approximately **100 Windows endpoints** and **10 critical servers**, including electronic health record (EHR), file, and clinical systems.
+> **Design decision**  
+> Permit documented clinical and business traffic across zones. Deny other interzone connections by default. Before expanding the pilot, have clinical application owners confirm that staff can still complete essential electronic health record (EHR) workflows.
 
-**Skills demonstrated:** Cybersecurity risk analysis · Zero Trust architecture · Network segmentation · EDR · SIEM use cases · Incident response planning · NIST control mapping · HIPAA security considerations · Stakeholder communication · Security governance
+## From a flat network to controlled access
 
-**[View the 4-page project case study (PDF)](Zero_Trust_Healthcare_Capstone_Case_Study.pdf)**
+[![Proposed architecture separating user workstations, protected servers, medical devices and management systems](diagrams/proposed_zero_trust_architecture.png)](diagrams/proposed_zero_trust_architecture.png)
 
-## Business problem
+[Compare the original flat network](diagrams/current_flat_network.png) · [Open the proposed design at full size](diagrams/proposed_zero_trust_architecture.png)
 
-A largely flat internal network can permit a compromised workstation or vendor identity to reach sensitive systems. Limited endpoint telemetry and broad east-west connectivity increase the potential impact of ransomware, unauthorized access, and disruption to clinical services.
+| Risk in the modeled environment | Design choice | How I would evaluate it |
+| --- | --- | --- |
+| A workstation can reach unrelated clinical systems | Route interzone traffic through a next-generation firewall and allow documented flows only | Pair an approved EHR workflow with an unauthorized server access attempt. Verify both outcomes. |
+| An endpoint alert gives limited information about patient data exposure | Correlate endpoint detection and response (EDR) events with firewall decisions and application audit records in the SIEM | Reconstruct which process ran, which connection succeeded and whether the application recorded access to a patient record. |
+| A vendor account has broader access than its support task requires | Document the systems and services each vendor needs | Confirm that the approved support task works and that an out-of-scope request is denied and logged. |
 
-## Proposed solution
+## What would justify a wider rollout?
 
-- **Network segmentation:** Separate clinical workstations, administrative users, ePHI servers, medical devices, and management systems; enforce approved interzone flows using a next-generation firewall.
-- **Endpoint visibility:** Establish EDR coverage, configuration baselines, process and authentication telemetry, agent health checks, and behavioral alerting.
-- **Security monitoring:** Correlate firewall, endpoint, server, and application events in a centralized SIEM.
-- **Incident response:** Document triage, escalation, containment, access revocation, recovery, and lessons-learned procedures.
-- **Governance:** Define policies, responsibilities, risk treatment, rollout phases, training, and KPIs.
+I planned a **16-week rollout** with four stages covering inventory, design, pilot testing and evaluation. The pilot would check placement of every identified system hosting electronic protected health information (ePHI), assess EDR coverage against a **95% threshold** and measure how quickly analysts detect test incidents.
 
-## Architecture diagrams
+The main operational risk is interrupting care with an overly restrictive rule. If an approved EHR workflow fails, I would pause expansion and have the application owner and network engineer identify the missing dependency before retesting.
 
-The diagrams below are from the original academic capstone. Select either diagram to view the full-resolution image.
+[Review the pilot criteria and measurement examples →](pilot-evaluation.md)
 
-### 1. Current-state network: flat internal architecture
+## How would the SOC handle an alert?
 
-[<img src="diagrams/current_flat_network.png" alt="Current-state flat internal network showing broad east-west access" width="680">](diagrams/current_flat_network.png)
+A firewall denial can establish that a connection was blocked. It leaves open whether the same account used another route to access records. My [tabletop walkthrough](incident-response.md) follows a clinical workstation alert from the first process event through containment, recovery and review.
 
-The modeled baseline illustrates broad internal connectivity between user endpoints, clinical applications, ePHI servers, and medical devices. This is the risk the proposed segmentation seeks to address.
+## Scope and related work
 
-### 2. Proposed Zero Trust segmentation architecture
+This academic design draws on NIST SP 800-207, NIST SP 800-53 and HIPAA Security Rule considerations. The metrics are proposed evaluation criteria. No production deployment, measured risk reduction or compliance determination is claimed.
 
-[<img src="diagrams/proposed_zero_trust_architecture.png" alt="Proposed Zero Trust architecture with user, server, medical-device and management zones" width="680">](diagrams/proposed_zero_trust_architecture.png)
-
-The target design separates user, ePHI server, medical-device, and management/security zones, with controlled interzone traffic, EDR, and centralized security logging. **Both diagrams depict a conceptual design, not a production deployment.**
-
-## Frameworks and regulatory context
-
-- **NIST SP 800-207:** Zero Trust architectural principles.
-- **NIST SP 800-53:** Control-oriented access and monitoring considerations.
-- **HIPAA Security Rule:** Risk management, access controls, audit controls, and ePHI safeguards.
-
-These are **analytical alignments**, not proof of regulatory compliance.
-
-## Proposed validation scenarios
-
-1. A compromised workstation attempts unauthorized access to protected ePHI servers.
-2. A vendor account attempts to access resources outside its approved scope.
-3. Ransomware-like endpoint activity triggers behavioral detection and response workflows.
-
-**Evaluation status:** The written capstone defines conceptual/tabletop tests and acceptance criteria. It does not report verified production results or quantified before/after risk reductions.
-
-## Planned KPIs
-
-- Percentage of ePHI systems placed in protected zones.
-- Change in internal services reachable from ordinary workstations.
-- EDR deployment, update, and agent-health coverage.
-- Timeliness and quality of high-severity alert triage and escalation.
-
-## Deliverables
-
-- [Recruiter-friendly PDF case study](Zero_Trust_Healthcare_Capstone_Case_Study.pdf)
-- Segmentation and EDR architecture concept.
-- Security policies and response procedures.
-- Phased 16-week rollout and stakeholder plan.
-- Evaluation scenarios and performance metrics.
-
-## Source and disclosure
-
-Summarized from two original graduate submissions: *Cybersecurity Graduate Capstone Project Proposal* and *Cybersecurity Graduate Capstone Project Task 3*. The organization is treated here as a modeled academic scenario. The original documents are not published in full because they contain personal academic identifiers and material better suited to a concise portfolio case study.
-
-**Author:** Arley Alexandre
+[Strategic CTI Portfolio](https://github.com/arleyalex1911/strategic-cti-portfolio) · [SOC Analyst Portfolio](https://github.com/arleyalex1911/SOC-Analyst-Portfolio)
